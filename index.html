@@ -1,0 +1,1964 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizVerse AI – Ultimate Gamified Learning Platform</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070a16;
+      --bg-alt: #0e1223;
+      --panel: rgba(15, 25, 52, 0.88);
+      --panel-light: rgba(255,255,255,0.08);
+      --text: #eff3ff;
+      --muted: #9ca7d6;
+      --accent: #8b5cf6;
+      --accent-2: #38bdf8;
+      --accent-3: #f472b6;
+      --gold: #facc15;
+      --green: #34d399;
+      --danger: #fb7185;
+      --glass: rgba(255,255,255,0.07);
+      --radius: 28px;
+      font-family: 'Inter', system-ui, sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, rgba(88, 86, 255, 0.22), transparent 25%),
+        radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.18), transparent 16%),
+        linear-gradient(180deg, #05071b 0%, #070c1e 35%, #0b1433 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    button, input { font: inherit; }
+    img { max-width: 100%; display: block; }
+
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      background: #030611;
+      display: grid;
+      place-items: center;
+      z-index: 9999;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.26em;
+      font-size: 0.9rem;
+      opacity: 1;
+      animation: fadeOut 1s ease 1.2s forwards;
+    }
+
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+
+    .main-layout {
+      position: relative;
+      padding: 30px 38px 60px;
+      display: grid;
+      gap: 40px;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 24px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 16px;
+      z-index: 11;
+    }
+
+    .nav .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav .brand strong {
+      font-size: 1.2rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+    }
+
+    .nav .brand span { color: var(--muted); }
+    .nav .links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav .link {
+      color: var(--muted);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.25s ease;
+    }
+
+    .nav .link:hover { color: var(--text); }
+    .nav .link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -10px;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.3s ease;
+    }
+
+    .nav .link:hover::after { opacity: 1; transform: translateY(0); }
+
+    .nav .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav .primary-btn,
+    .nav .secondary-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav .primary-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #070b1b;
+      box-shadow: 0 24px 60px rgba(56, 189, 248, 0.18);
+    }
+
+    .nav .secondary-btn {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav button:hover { transform: translateY(-2px); }
+
+    .hero {
+      display: grid;
+      gap: 30px;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      min-height: 80vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      left: 10%;
+      top: 10%;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(139,92,246,0.22), transparent 55%);
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 8%;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(56,189,248,0.2), transparent 55%);
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: 20px;
+      max-width: 720px;
+      z-index: 1;
+    }
+
+    .hero-copy .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gold);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .hero-copy h1 {
+      margin: 0;
+      font-size: clamp(3rem, 5vw, 5.2rem);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+      text-shadow: 0 20px 70px rgba(123, 97, 255, 0.16);
+    }
+
+    .hero-copy h1 .pulse {
+      display: inline-grid;
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow { 0%,100% { text-shadow: 0 0 18px rgba(255,232,155,0.4); } 50% { text-shadow: 0 0 32px rgba(255,232,155,0.7); } }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.03rem;
+      line-height: 1.8;
+      max-width: 680px;
+    }
+
+    .hero-copy .typewriter {
+      font-size: 1.1rem;
+      color: var(--accent-2);
+      min-height: 1.4rem;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .hero-actions .hero-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 16px 26px;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-actions .hero-btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #070b1b;
+      box-shadow: 0 26px 70px rgba(56,189,248,0.22);
+    }
+
+    .hero-actions .hero-btn.secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .hero-actions .hero-btn:hover { transform: translateY(-3px); }
+
+    .hero-preview {
+      display: grid;
+      gap: 18px;
+      padding: 28px;
+      border-radius: 34px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 28px 70px rgba(1, 6, 18, 0.32);
+      position: relative;
+      overflow: hidden;
+      min-height: 560px;
+    }
+
+    .hero-preview::before,
+    .hero-preview::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(32px);
+      opacity: 0.75;
+    }
+
+    .hero-preview::before {
+      width: 220px;
+      height: 220px;
+      top: -40px;
+      left: 60px;
+      background: rgba(139,92,246,0.18);
+    }
+
+    .hero-preview::after {
+      width: 180px;
+      height: 180px;
+      bottom: -20px;
+      right: 60px;
+      background: rgba(56,189,248,0.18);
+    }
+
+    .hero-preview .preview-card {
+      display: grid;
+      gap: 18px;
+      padding: 22px;
+      border-radius: 28px;
+      background: rgba(4, 8, 22, 0.76);
+      border: 1px solid rgba(255,255,255,0.09);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+      animation: floatUp 4s ease-in-out infinite;
+    }
+
+    .hero-preview .preview-card:nth-child(2) { animation-delay: 0.5s; }
+    .hero-preview .preview-card:nth-child(3) { animation-delay: 1s; }
+
+    @keyframes floatUp { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    .preview-card h3 { margin: 0; font-size: 1.1rem; }
+    .preview-card p { margin: 0; color: var(--muted); line-height: 1.7; }
+    .preview-card .tag { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .preview-card .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-block {
+      border-radius: 20px;
+      background: rgba(255,255,255,0.06);
+      padding: 14px;
+      text-align: center;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .mini-block strong { display: block; font-size: 1.2rem; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stat-card {
+      border-radius: 28px;
+      padding: 24px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+      min-height: 150px;
+    }
+
+    .stat-card span { color: var(--muted); }
+    .stat-card strong {
+      display: block;
+      font-size: 2rem;
+      margin-top: 10px;
+    }
+
+    .wave {
+      position: absolute;
+      inset: 0;
+      opacity: 0.08;
+      background: radial-gradient(circle at top right, rgba(255,255,255,0.16), transparent 44%);
+      pointer-events: none;
+    }
+
+    .section {
+      display: grid;
+      gap: 24px;
+      padding: 28px;
+      border-radius: 34px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: clamp(1.7rem, 2.5vw, 2.4rem);
+      letter-spacing: -0.04em;
+    }
+
+    .section p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 880px;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .category-card-large {
+      border-radius: 28px;
+      padding: 22px;
+      min-height: 210px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.22);
+      color: var(--text);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .category-card-large:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255,255,255,0.2);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+
+    .category-card-large .icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      background: rgba(255,255,255,0.12);
+      margin-bottom: 18px;
+    }
+
+    .category-card-large strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .category-card-large span { color: var(--muted); }
+
+    .leaderboard-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .leaderboard-card,
+    .daily-card,
+    .reward-card {
+      border-radius: 28px;
+      padding: 24px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .leaderboard-entries {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .leaderboard-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      padding: 14px 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .leaderboard-entry strong { color: var(--accent); }
+    .leaderboard-entry span { color: var(--muted); }
+
+    .daily-score {
+      display: grid;
+      gap: 16px;
+    }
+
+    .daily-score .level {
+      display: inline-flex;
+      gap: 10px;
+      color: var(--accent-2);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .progress-bar {
+      height: 14px;
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .progress-bar-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+      transition: width 0.7s ease;
+    }
+
+    .quote-widget {
+      display: grid;
+      gap: 14px;
+      padding: 22px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+    }
+
+    .quote-widget .quote {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    .quote-widget .author {
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .sticky-panel {
+      position: sticky;
+      top: 100px;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+    }
+
+    .auth-screen,
+    .dashboard-screen,
+    .quiz-screen,
+    .result-screen {
+      display: none;
+      grid-gap: 24px;
+    }
+
+    .visible { display: grid !important; }
+
+    .auth-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3,7,17,0.84);
+      display: grid;
+      place-items: center;
+      z-index: 999;
+      padding: 22px;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .auth-modal.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .auth-panel {
+      width: min(100%, 550px);
+      background: rgba(10, 18, 40, 0.95);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 32px;
+      padding: 32px;
+      position: relative;
+      box-shadow: 0 32px 90px rgba(0,0,0,0.4);
+      overflow: hidden;
+    }
+
+    .auth-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(139,92,246,0.08), transparent 28%);
+      pointer-events: none;
+    }
+
+    .auth-panel h3 {
+      margin: 0 0 10px;
+      font-size: 1.8rem;
+    }
+
+    .auth-panel p { margin: 0 0 24px; color: var(--muted); }
+
+    .tab-row {
+      display: flex;
+      gap: 10px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      padding: 6px;
+      margin-bottom: 22px;
+    }
+
+    .tab-row button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 14px 0;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: color 0.25s ease, background 0.25s ease;
+    }
+
+    .tab-row button.active {
+      color: var(--text);
+      background: rgba(255,255,255,0.12);
+      box-shadow: 0 16px 30px rgba(0,0,0,0.24);
+    }
+
+    .form-group { display: grid; gap: 12px; }
+    .form-group label { color: var(--muted); font-size: 0.94rem; }
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .form-group input:focus { border-color: rgba(56,189,248,0.5); transform: translateY(-1px); }
+
+    .input-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-row .toggle-password {
+      position: absolute;
+      right: 16px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .alert-box {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .alert-box.show { display: block; }
+    .alert-success { border-color: rgba(52,211,153,0.35); background: rgba(52,211,153,0.1); }
+    .alert-error { border-color: rgba(251,113,133,0.35); background: rgba(251,113,133,0.1); }
+
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .form-actions button {
+      border: none;
+      border-radius: 18px;
+      padding: 14px 22px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #070b1b;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 20px 60px rgba(56,189,248,0.18);
+    }
+
+    .form-actions a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .panel-head h3 { margin: 0; }
+    .dashboard-shell {
+      display: grid;
+      gap: 24px;
+    }
+
+    .dashboard-welcome {
+      display: grid;
+      gap: 18px;
+      padding: 28px;
+      border-radius: 34px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dashboard-welcome::after {
+      content: '';
+      position: absolute;
+      right: -20px;
+      top: 20px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      filter: blur(40px);
+      pointer-events: none;
+    }
+
+    .dashboard-welcome .welcome-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .dashboard-welcome strong { font-size: 2.1rem; display: block; margin-bottom: 6px; }
+    .dashboard-welcome p { margin: 0; color: var(--muted); line-height: 1.7; max-width: 820px; }
+
+    .badge-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .badge-pill {
+      border-radius: 999px;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card-panel {
+      border-radius: 28px;
+      padding: 24px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-panel .top-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+
+    .card-panel strong { display: block; font-size: 2.1rem; margin-bottom: 8px; }
+    .card-panel span { color: var(--muted); }
+
+    .mini-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .mini-progress p { margin: 0; color: var(--muted); }
+
+    .leaderboard-mini {
+      display: grid;
+      gap: 12px;
+    }
+
+    .leaderboard-mini .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .leaderboard-mini .row span { color: var(--muted); }
+
+    .quiz-panel {
+      display: grid;
+      gap: 22px;
+    }
+
+    .quiz-card {
+      border-radius: 32px;
+      padding: 26px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-card h3 { margin: 0 0 10px; }
+    .quiz-card p { margin: 0; color: var(--muted); }
+    .quiz-card .quiz-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .quiz-tag {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .quiz-card .quiz-score {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .quiz-card .quiz-score strong { font-size: 2rem; }
+
+    .stats-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stats-tile {
+      border-radius: 28px;
+      padding: 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .stats-tile strong { display: block; font-size: 1.8rem; margin-bottom: 8px; }
+
+    .result-shell {
+      display: grid;
+      gap: 24px;
+      padding: 26px;
+      border-radius: 34px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: var(--shadow);
+    }
+
+    .result-shell .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .result-shell .result-card {
+      border-radius: 24px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .result-shell .result-card strong { display: block; font-size: 1.8rem; margin-bottom: 8px; }
+
+    .confetti-wrapper {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 12px;
+      height: 18px;
+      opacity: 0;
+      border-radius: 20%;
+      animation: confettiFall 1.8s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(560px) rotate(720deg); }
+    }
+
+    .floating-icon {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: floatAround 5.5s ease-in-out infinite;
+    }
+
+    .floating-icon:nth-child(1) { top: 18%; left: 56%; animation-delay: 0s; }
+    .floating-icon:nth-child(2) { top: 42%; left: 28%; animation-delay: 1.2s; width: 58px; height: 58px; }
+    .floating-icon:nth-child(3) { top: 68%; left: 64%; animation-delay: 2.1s; }
+
+    @keyframes floatAround {
+      0%,100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-14px) translateX(6px); }
+    }
+
+    .light-mode {
+      color-scheme: light;
+      --bg: #f8f9ff;
+      --bg-alt: #eef2ff;
+      --panel: rgba(255,255,255,0.92);
+      --panel-light: rgba(255,255,255,0.85);
+      --text: #0f172a;
+      --muted: #475569;
+      --shadow: 0 28px 80px rgba(15, 23, 42, 0.12);
+      background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+    }
+
+    .light-mode .nav,
+    .light-mode .hero-preview,
+    .light-mode .section,
+    .light-mode .category-card-large,
+    .light-mode .leaderboard-card,
+    .light-mode .daily-card,
+    .light-mode .reward-card,
+    .light-mode .auth-panel,
+    .light-mode .dashboard-welcome,
+    .light-mode .card-panel,
+    .light-mode .quiz-card,
+    .light-mode .result-shell {
+      background: rgba(255,255,255,0.92);
+      color: var(--text);
+      border-color: rgba(15,23,42,0.08);
+    }
+
+    .light-mode .nav .secondary-btn,
+    .light-mode .nav .primary-btn {
+      background: rgba(15,23,42,0.08);
+      color: var(--text);
+    }
+
+    .light-mode .hero-copy p,
+    .light-mode .section p,
+    .light-mode .card-panel span,
+    .light-mode .leaderboard-entry span,
+    .light-mode .form-group label,
+    .light-mode .quote-widget .author { color: var(--muted); }
+
+    .light-mode .auth-panel input { background: rgba(255,255,255,0.9); color: var(--text); }
+    .light-mode .auth-modal { background: rgba(248,251,255,0.9); }
+
+    @media (max-width: 1120px) {
+      .hero { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-grid { grid-template-columns: 1fr; }
+      .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .leaderboard-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .main-layout { padding: 20px 18px 40px; }
+      .nav { flex-direction: column; align-items: stretch; }
+      .hero-copy h1 { font-size: clamp(2.6rem, 8vw, 3.6rem); }
+      .hero-preview { min-height: 500px; }
+      .stats-grid,
+      .overview-grid,
+      .section-grid { grid-template-columns: 1fr; }
+      .leaderboard-mini .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-loader">QUIZVERSE AI LOADING</div>
+  <div class="auth-modal" id="authModal">
+    <div class="auth-panel">
+      <div class="panel-head">
+        <div>
+          <h3 id="authTitle">Login to QuizVerse</h3>
+          <p id="authSubtitle">Secure your AI learning universe and unlock premium quizzes.</p>
+        </div>
+        <button id="closeAuth" class="secondary-btn">Close</button>
+      </div>
+      <div class="alert-box" id="authAlert"></div>
+      <div class="tab-row">
+        <button type="button" class="active" data-tab="login">Login</button>
+        <button type="button" data-tab="signup">Signup</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <div class="form-group">
+          <label for="loginIdentity">Username or Email</label>
+          <input id="loginIdentity" type="text" placeholder="Enter username or email" autocomplete="username" />
+        </div>
+        <div class="form-group input-row">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password" />
+          <button type="button" class="toggle-password" data-target="loginPassword">Show</button>
+        </div>
+        <div class="form-actions">
+          <button type="submit">Sign In</button>
+          <a href="#" id="switchToSignup">New? Create account</a>
+        </div>
+      </form>
+      <form id="signupForm" class="auth-form" style="display:none;">
+        <div class="form-group">
+          <label for="signupUsername">Username</label>
+          <input id="signupUsername" type="text" placeholder="Choose a username" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="signupEmail">Email</label>
+          <input id="signupEmail" type="email" placeholder="Enter your email" autocomplete="email" />
+        </div>
+        <div class="form-group input-row">
+          <label for="signupPassword">Password</label>
+          <input id="signupPassword" type="password" placeholder="Create password" autocomplete="new-password" />
+          <button type="button" class="toggle-password" data-target="signupPassword">Show</button>
+        </div>
+        <div class="form-group input-row">
+          <label for="signupConfirm">Confirm Password</label>
+          <input id="signupConfirm" type="password" placeholder="Repeat password" autocomplete="new-password" />
+          <button type="button" class="toggle-password" data-target="signupConfirm">Show</button>
+        </div>
+        <div class="form-actions">
+          <button type="submit">Create Account</button>
+          <a href="#" id="switchToLogin">Already have an account?</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <main class="main-layout" id="landingScreen">
+    <nav class="nav">
+      <div class="brand"><span>🌌</span><strong>QuizVerse AI</strong><span>Ultimate Gamified Learning</span></div>
+      <div class="links">
+        <a class="link" href="#categories">Categories</a>
+        <a class="link" href="#leaderboard">Leaderboard</a>
+        <a class="link" href="#rewards">Rewards</a>
+      </div>
+      <div class="actions">
+        <button class="secondary-btn" id="toggleThemeBtn">🌗 Theme</button>
+        <button class="primary-btn" id="openAuth">Login / Signup</button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Futuristic AI Learning</span>
+        <h1>Welcome to <span class="pulse">QuizVerse AI</span></h1>
+        <p>Transform exam prep into a rocket-fueled adventure with gamified quizzes, intelligent rewards, streak boosters, and premium dashboard analytics.</p>
+        <div class="typewriter" id="typewriterText"></div>
+        <div class="hero-actions">
+          <button class="hero-btn primary" id="heroStart">Start Quiz</button>
+          <button class="hero-btn secondary" id="heroCategories">Explore Categories</button>
+          <button class="hero-btn secondary" id="heroLeaderboard">View Leaderboard</button>
+        </div>
+        <div class="badge-bar">
+          <span class="badge-pill">🔥 99% engagement</span>
+          <span class="badge-pill">🏆 AI recommended</span>
+          <span class="badge-pill">🌐 Global ranking</span>
+        </div>
+      </div>
+      <div class="hero-preview">
+        <div class="preview-card" style="background: rgba(59,130,246,0.16);">
+          <div class="tag">Daily streak</div>
+          <h3>10-Day winning streak</h3>
+          <p>Keep the momentum and unlock premium boosters with every consecutive quiz completion.</p>
+          <div class="mini-stats">
+            <div class="mini-block"><strong>+120</strong><span>XP today</span></div>
+            <div class="mini-block"><strong>5</strong><span>Badges</span></div>
+            <div class="mini-block"><strong>98%</strong><span>Accuracy</span></div>
+          </div>
+        </div>
+        <div class="preview-card" style="background: rgba(236,72,153,0.14);">
+          <div class="tag">AI partner</div>
+          <h3>Smart Quiz Recommender</h3>
+          <p>QuizVerse selects your next challenge based on your level, streak, and category mastery.</p>
+          <div class="mini-stats">
+            <div class="mini-block"><strong>8</strong><span>Suggested tasks</span></div>
+            <div class="mini-block"><strong>3</strong><span>Levels up</span></div>
+            <div class="mini-block"><strong>24</strong><span>Rewards</span></div>
+          </div>
+        </div>
+        <div class="preview-card" style="background: rgba(56,189,248,0.14);">
+          <div class="tag">Game loop</div>
+          <h3>Leaderboard preview</h3>
+          <p>Challenge peers across streaks, XP, and daily prizes, then claim your spot at the top.</p>
+          <div class="mini-stats">
+            <div class="mini-block"><strong>#2</strong><span>Current rank</span></div>
+            <div class="mini-block"><strong>480</strong><span>Coins</span></div>
+            <div class="mini-block"><strong>76</strong><span>Quizzes</span></div>
+          </div>
+        </div>
+        <div class="floating-icon">🎯</div>
+        <div class="floating-icon">🧠</div>
+        <div class="floating-icon">🚀</div>
+      </div>
+    </section>
+
+    <section class="section" id="categories">
+      <div class="panel-head"><h2>Popular Quiz Categories</h2><p>Choose from high-energy categories designed for competitive exam mastery and expert skill-building.</p></div>
+      <div class="category-grid" id="landingCategories"></div>
+    </section>
+
+    <section class="section section-grid">
+      <div>
+        <h2>Why QuizVerse AI?</h2>
+        <p>Every session feels like a premium game. You earn XP, collect badges, unlock rewards, and level up while getting intelligent study guidance and performance analytics.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><span>Live score growth</span><strong id="liveXp">0 XP</strong></div>
+        <div class="stat-card"><span>Daily streak</span><strong id="liveStreak">0 days</strong></div>
+        <div class="stat-card"><span>Leaderboard rank</span><strong id="liveRank">Top 100%</strong></div>
+        <div class="stat-card"><span>Badges earned</span><strong id="liveBadges">0</strong></div>
+      </div>
+    </section>
+
+    <section class="section" id="leaderboard">
+      <div class="panel-head"><h2>Leaderboard Preview</h2><p>See who is dominating while you prepare to take the crown.</p></div>
+      <div class="leaderboard-row">
+        <div class="leaderboard-card">
+          <div class="top-label">Global champions</div>
+          <div class="leaderboard-entries" id="leaderboardPreview"></div>
+        </div>
+        <div class="daily-card">
+          <div class="top-label">Daily challenge</div>
+          <strong>Beat the timer</strong>
+          <p>Solve 5 questions in under 30 seconds to earn bonus coins and streak protection.</p>
+          <div class="progress-bar"><div class="progress-bar-fill" id="dailyProgress" style="width: 0%;"></div></div>
+          <div class="mini-progress"><p>Challenge unlocked</p><strong id="dailyStatus">Ready</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="rewards">
+      <div class="panel-head"><h2>Rewards & Achievements</h2><p>Collect coins, unlock badges, and turn your learning session into a rewarding upgrade loop.</p></div>
+      <div class="leaderboard-row">
+        <div class="reward-card">
+          <div class="top-label">Experience</div>
+          <strong id="rewardXp">0</strong>
+          <p>Gain XP every time you answer correctly and complete a quiz.</p>
+        </div>
+        <div class="reward-card">
+          <div class="top-label">Coins</div>
+          <strong id="rewardCoins">0</strong>
+          <p>Earn coins for streaks and use them to unlock premium quiz themes.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="dashboard-screen visible" id="dashboardScreen" style="display:none;">
+    <div class="dashboard-shell" id="dashboardShell"></div>
+  </section>
+
+  <section class="quiz-screen" id="quizScreen"></section>
+  <section class="result-screen" id="resultScreen"></section>
+  <div class="confetti-wrapper" id="confettiWrapper"></div>
+
+  <script>
+    const categories = [
+      {
+        id: 'aptitude',
+        name: 'Aptitude 🧠',
+        color: 'linear-gradient(135deg, rgba(139,92,246,0.72), rgba(59,130,246,0.68))',
+        icon: '🧠',
+        description: 'Logic, speed, and reasoning drills for high score performance.',
+        questions: [
+          { q: 'If 5x + 12 = 47, what is x?', a: ['6', '7', '5', '9'], correct: 1, difficulty: 'easy' },
+          { q: 'What is the next number? 8, 15, 24, 35, ?', a: ['48', '46', '47', '43'], correct: 0, difficulty: 'medium' },
+          { q: 'A car travels 180 km in 3 hours. What is its average speed?', a: ['60 km/h', '55 km/h', '65 km/h', '70 km/h'], correct: 0, difficulty: 'easy' },
+          { q: 'The ratio of A to B is 5:7. If A = 35, B = ?', a: ['49', '45', '42', '50'], correct: 0, difficulty: 'medium' },
+          { q: 'How many degrees are in a triangle?', a: ['180', '360', '90', '240'], correct: 0, difficulty: 'easy' },
+          { q: 'A tank can fill in 9 hours and another in 12 hours. Together they fill in:', a: ['5h 24m', '4h 50m', '5h 12m', '4h 30m'], correct: 0, difficulty: 'hard' },
+          { q: 'If 3/4 of a number is 27, the number is:', a: ['32', '36', '34', '30'], correct: 1, difficulty: 'medium' },
+          { q: 'Which number is prime?', a: ['51', '57', '61', '69'], correct: 2, difficulty: 'easy' }
+        ]
+      },
+      {
+        id: 'history',
+        name: 'History 🏛️',
+        color: 'linear-gradient(135deg, rgba(249,115,22,0.72), rgba(251,191,36,0.68))',
+        icon: '🏛️',
+        description: 'Time-travel through civilizations, revolutions, and iconic leaders.',
+        questions: [
+          { q: 'Which empire built the Colosseum?', a: ['Roman', 'Greek', 'Egyptian', 'Ottoman'], correct: 0, difficulty: 'easy' },
+          { q: 'The French Revolution began in:', a: ['1789', '1776', '1804', '1812'], correct: 0, difficulty: 'medium' },
+          { q: 'Who led Indian independence movement with non-violence?', a: ['Nehru', 'Gandhi', 'Ali Jinnah', 'Natarajan'], correct: 1, difficulty: 'easy' },
+          { q: 'Magna Carta was signed in which year?', a: ['1215', '1315', '1415', '1515'], correct: 0, difficulty: 'hard' },
+          { q: 'Which ancient script is one of the earliest known writings?', a: ['Cuneiform', 'Latin', 'Sanskrit', 'Hieroglyphics'], correct: 0, difficulty: 'medium' },
+          { q: 'Who was the first female Prime Minister of the UK?', a: ['Margaret Thatcher', 'Theresa May', 'Angela Merkel', 'Indira Gandhi'], correct: 0, difficulty: 'medium' },
+          { q: 'Which empire is known for its road network and aqueducts?', a: ['Roman', 'Mongol', 'Mayan', 'Persian'], correct: 0, difficulty: 'easy' },
+          { q: 'The Renaissance began in which country?', a: ['Italy', 'France', 'Spain', 'England'], correct: 0, difficulty: 'easy' }
+        ]
+      },
+      {
+        id: 'science',
+        name: 'Science 🔬',
+        color: 'linear-gradient(135deg, rgba(59,130,246,0.72), rgba(16,185,129,0.68))',
+        icon: '🔬',
+        description: 'Discover wonders from chemistry, physics, biology and the cosmos.',
+        questions: [
+          { q: 'What is the chemical symbol for gold?', a: ['Au', 'Ag', 'Fe', 'Pb'], correct: 0, difficulty: 'easy' },
+          { q: 'A light year measures:', a: ['Distance', 'Time', 'Speed', 'Energy'], correct: 0, difficulty: 'easy' },
+          { q: 'What is the powerhouse of the cell?', a: ['Mitochondria', 'Nucleus', 'Ribosome', 'Chloroplast'], correct: 0, difficulty: 'easy' },
+          { q: 'Which gas do plants absorb?', a: ['Carbon dioxide', 'Oxygen', 'Nitrogen', 'Hydrogen'], correct: 0, difficulty: 'easy' },
+          { q: 'H2O is the formula for:', a: ['Water', 'Salt', 'Oxygen', 'Sugar'], correct: 0, difficulty: 'easy' },
+          { q: 'Which planet has the most moons?', a: ['Saturn', 'Earth', 'Mars', 'Mercury'], correct: 0, difficulty: 'medium' },
+          { q: 'What is Newton’s second law?', a: ['F = ma', 'E = mc2', 'P = mv', 'V = IR'], correct: 0, difficulty: 'medium' },
+          { q: 'Which type of bond shares electron pairs?', a: ['Covalent', 'Ionic', 'Hydrogen', 'Metallic'], correct: 0, difficulty: 'hard' }
+        ]
+      },
+      {
+        id: 'gk',
+        name: 'General Knowledge 🌍',
+        color: 'linear-gradient(135deg, rgba(14,165,233,0.72), rgba(124,58,237,0.68))',
+        icon: '🌍',
+        description: 'Stay sharp with world facts, pop culture, geography, and trivia.',
+        questions: [
+          { q: 'What is the capital of Australia?', a: ['Canberra', 'Sydney', 'Melbourne', 'Perth'], correct: 0, difficulty: 'easy' },
+          { q: 'Which planet is known as the Red Planet?', a: ['Mars', 'Venus', 'Jupiter', 'Saturn'], correct: 0, difficulty: 'easy' },
+          { q: 'Which language is spoken in Brazil?', a: ['Portuguese', 'Spanish', 'English', 'French'], correct: 0, difficulty: 'easy' },
+          { q: 'What does HTTP stand for?', a: ['HyperText Transfer Protocol', 'High-Tech Transfer Process', 'Hyperlink Text', 'Home Tool Transfer'], correct: 0, difficulty: 'medium' },
+          { q: 'The Great Barrier Reef is located in:', a: ['Australia', 'USA', 'South Africa', 'India'], correct: 0, difficulty: 'easy' },
+          { q: 'Which ocean is the largest?', a: ['Pacific', 'Atlantic', 'Indian', 'Arctic'], correct: 0, difficulty: 'easy' },
+          { q: 'What is the fastest land animal?', a: ['Cheetah', 'Lion', 'Horse', 'Ostrich'], correct: 0, difficulty: 'medium' },
+          { q: 'Who wrote “Hamlet”?', a: ['Shakespeare', 'Tolstoy', 'Hemingway', 'Dostoevsky'], correct: 0, difficulty: 'hard' }
+        ]
+      },
+      {
+        id: 'current',
+        name: 'Current Affairs 📰',
+        color: 'linear-gradient(135deg, rgba(236,72,153,0.72), rgba(248,113,113,0.68))',
+        icon: '📰',
+        description: 'Stay informed with recent breakthroughs, tech trends, world policy, and headlines.',
+        questions: [
+          { q: 'Which technology is moving fastest in 2026?', a: ['AI automation', 'Steam power', 'Dial-up internet', 'Fax machines'], correct: 0, difficulty: 'easy' },
+          { q: 'The phrase “carbon neutral” refers to:', a: ['Reducing net emissions', 'Using more coal', 'Increasing plastic', 'Faster shipping'], correct: 0, difficulty: 'medium' },
+          { q: 'Which global event is held every 4 years?', a: ['Olympics', 'World Cup', 'Comic-Con', 'Super Bowl'], correct: 0, difficulty: 'easy' },
+          { q: 'Electric vehicles reduce reliance on:', a: ['Oil', 'Water', 'Paper', 'Wool'], correct: 0, difficulty: 'easy' },
+          { q: 'What does “NFT” refer to?', a: ['Non-Fungible Token', 'New Financial Tool', 'Network File Transfer', 'Next Fast Telecom'], correct: 0, difficulty: 'medium' },
+          { q: 'AI assistants are used mostly for:', a: ['Automation', 'Tractor drive', 'Laundry', 'Bricklaying'], correct: 0, difficulty: 'easy' },
+          { q: 'Which currency is digital and decentralized?', a: ['Cryptocurrency', 'Dollar', 'Euro', 'Rupee'], correct: 0, difficulty: 'medium' },
+          { q: 'The metaverse is a concept connected to:', a: ['Virtual experiences', 'Cooking recipes', 'Fossils', 'Textiles'], correct: 0, difficulty: 'hard' }
+        ]
+      },
+      {
+        id: 'c',
+        name: 'C Programming 💻',
+        color: 'linear-gradient(135deg, rgba(20,184,166,0.72), rgba(59,130,246,0.68))',
+        icon: '💻',
+        description: 'Master low-level coding fundamentals with precise C programming challenges.',
+        questions: [
+          { q: 'Which symbol ends a statement in C?', a: [';', ':', '.', ','], correct: 0, difficulty: 'easy' },
+          { q: 'The function for output in C is:', a: ['printf', 'scanf', 'gets', 'input'], correct: 0, difficulty: 'easy' },
+          { q: 'Which header is required for malloc?', a: ['<stdlib.h>', '<stdio.h>', '<math.h>', '<string.h>'], correct: 0, difficulty: 'medium' },
+          { q: 'Which type stores true/false values in modern C?', a: ['_Bool', 'int', 'char', 'float'], correct: 0, difficulty: 'hard' },
+          { q: 'What does CPU stand for?', a: ['Central Processing Unit', 'Computer Power Unit', 'Control Program User', 'Cache Processing Unit'], correct: 0, difficulty: 'medium' },
+          { q: 'A pointer stores a:', a: ['Memory address', 'String', 'Number', 'Function'], correct: 0, difficulty: 'medium' },
+          { q: 'Which operator dereferences a pointer?', a: ['*', '&', '->', '%'], correct: 0, difficulty: 'hard' },
+          { q: 'The main function returns type:', a: ['int', 'void', 'char', 'float'], correct: 0, difficulty: 'easy' }
+        ]
+      },
+      {
+        id: 'python',
+        name: 'Python 🐍',
+        color: 'linear-gradient(135deg, rgba(168,85,247,0.72), rgba(248,113,113,0.68))',
+        icon: '🐍',
+        description: 'Speed through modern scripting, data logic, and automation flows.',
+        questions: [
+          { q: 'How do you define a function in Python?', a: ['def', 'func', 'function', 'lambda'], correct: 0, difficulty: 'easy' },
+          { q: 'Which symbol starts a comment?', a: ['#', '//', '/*', '<!--'], correct: 0, difficulty: 'easy' },
+          { q: 'What is [1,2,3] in Python?', a: ['list', 'tuple', 'set', 'dict'], correct: 0, difficulty: 'easy' },
+          { q: 'Which keyword creates a loop?', a: ['for', 'loop', 'repeat', 'while'], correct: 0, difficulty: 'easy' },
+          { q: 'What does len() return?', a: ['Length', 'Type', 'Value', 'Index'], correct: 0, difficulty: 'medium' },
+          { q: 'Which line opens a file?', a: ['open()', 'read()', 'write()', 'close()'], correct: 0, difficulty: 'medium' },
+          { q: 'A dictionary uses:', a: ['keys and values', 'indexes', 'only values', 'only keys'], correct: 0, difficulty: 'hard' },
+          { q: 'How do you print text?', a: ['print()', 'echo', 'console.log', 'cout'], correct: 0, difficulty: 'easy' }
+        ]
+      },
+      {
+        id: 'tech',
+        name: 'Technical Knowledge ⚙️',
+        color: 'linear-gradient(135deg, rgba(20,184,166,0.72), rgba(167,139,250,0.68))',
+        icon: '⚙️',
+        description: 'Build career focused tech IQ with networking, algorithms, and digital literacy.',
+        questions: [
+          { q: 'What does API mean?', a: ['Application Programming Interface', 'Automated Process Internet', 'Advanced Programming Item', 'App Protocol Interface'], correct: 0, difficulty: 'easy' },
+          { q: 'Which model describes network layers?', a: ['OSI', 'JSON', 'HTML', 'TCP'], correct: 0, difficulty: 'easy' },
+          { q: 'What keeps computer files safe?', a: ['Encryption', 'Printing', 'Formatting', 'Rebooting'], correct: 0, difficulty: 'easy' },
+          { q: 'The cloud is used for:', a: ['Online services', 'Cooking', 'Painting', 'Writing letters'], correct: 0, difficulty: 'easy' },
+          { q: 'Which device connects networks?', a: ['Router', 'Monitor', 'Keyboard', 'Printer'], correct: 0, difficulty: 'medium' },
+          { q: 'What is HTML used for?', a: ['Web structure', 'Data mining', 'Image editing', 'Music creation'], correct: 0, difficulty: 'easy' },
+          { q: 'A strong password should include:', a: ['Letters, numbers, symbols', 'Only letters', 'Only numbers', 'Only symbols'], correct: 0, difficulty: 'medium' },
+          { q: 'What powers an app on your phone?', a: ['Software', 'Paper', 'Paint', 'Fabric'], correct: 0, difficulty: 'easy' }
+        ]
+      }
+    ];
+
+    const state = {
+      users: JSON.parse(localStorage.getItem('quizverseUsers') || '[]'),
+      active: JSON.parse(localStorage.getItem('quizverseActive') || 'null'),
+      theme: localStorage.getItem('quizverseTheme') || 'dark',
+      currentQuiz: null,
+      currentQuestionIndex: 0,
+      currentScore: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      quizTimer: null,
+      secondsLeft: 22,
+      dailyClaimedDate: null,
+      recentLeaderboard: []
+    };
+
+    const landingCategories = document.getElementById('landingCategories');
+    const leaderboardPreview = document.getElementById('leaderboardPreview');
+    const liveXp = document.getElementById('liveXp');
+    const liveStreak = document.getElementById('liveStreak');
+    const liveRank = document.getElementById('liveRank');
+    const liveBadges = document.getElementById('liveBadges');
+    const rewardXp = document.getElementById('rewardXp');
+    const rewardCoins = document.getElementById('rewardCoins');
+    const dailyProgress = document.getElementById('dailyProgress');
+    const dailyStatus = document.getElementById('dailyStatus');
+
+    const authModal = document.getElementById('authModal');
+    const openAuth = document.getElementById('openAuth');
+    const closeAuth = document.getElementById('closeAuth');
+    const authAlert = document.getElementById('authAlert');
+    const authTitle = document.getElementById('authTitle');
+    const authSubtitle = document.getElementById('authSubtitle');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const switchToSignup = document.getElementById('switchToSignup');
+    const switchToLogin = document.getElementById('switchToLogin');
+    const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+    const heroStart = document.getElementById('heroStart');
+    const heroCategories = document.getElementById('heroCategories');
+    const heroLeaderboard = document.getElementById('heroLeaderboard');
+
+    const landingScreen = document.getElementById('landingScreen');
+    const dashboardScreen = document.getElementById('dashboardScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const dashboardShell = document.getElementById('dashboardShell');
+    const confettiWrapper = document.getElementById('confettiWrapper');
+
+    const loginIdentity = document.getElementById('loginIdentity');
+    const loginPassword = document.getElementById('loginPassword');
+    const signupUsername = document.getElementById('signupUsername');
+    const signupEmail = document.getElementById('signupEmail');
+    const signupPassword = document.getElementById('signupPassword');
+    const signupConfirm = document.getElementById('signupConfirm');
+
+    const typewriterText = document.getElementById('typewriterText');
+    const tabButtons = document.querySelectorAll('.tab-row button');
+    const togglePasswordButtons = document.querySelectorAll('.toggle-password');
+
+    const WORDS = [
+      'AI-powered learning.',
+      'Daily streak rewards.',
+      'Premium leaderboard battles.',
+      'Smart quiz recommendations.',
+      'Colorful neon analytics.'
+    ];
+
+    const info = {
+      username: 'Guest',
+      xp: 0,
+      streak: 0,
+      rank: 100,
+      badges: 0,
+      coins: 0,
+      level: 1,
+      achievements: []
+    };
+
+    function saveState() {
+      localStorage.setItem('quizverseUsers', JSON.stringify(state.users));
+      localStorage.setItem('quizverseActive', JSON.stringify(state.active));
+      localStorage.setItem('quizverseTheme', state.theme);
+      if (state.currentUser) {
+        localStorage.setItem('quizverseDaily', JSON.stringify(state.currentUser.dailyClaimedDate || null));
+      }
+    }
+
+    function setTheme(theme) {
+      document.body.classList.toggle('light-mode', theme === 'light');
+      state.theme = theme;
+      localStorage.setItem('quizverseTheme', theme);
+      toggleThemeBtn.textContent = theme === 'light' ? '🌙 Dark' : '🌗 Light';
+    }
+
+    function showAlert(message, type = 'success') {
+      authAlert.textContent = message;
+      authAlert.className = `alert-box show alert-${type}`;
+      setTimeout(() => authAlert.classList.remove('show'), 4000);
+    }
+
+    function validateEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    function openAuthModal(tab = 'login') {
+      authModal.classList.add('open');
+      setAuthTab(tab);
+    }
+
+    function closeAuthModal() {
+      authModal.classList.remove('open');
+    }
+
+    function setAuthTab(tab) {
+      tabButtons.forEach(button => {
+        button.classList.toggle('active', button.dataset.tab === tab);
+      });
+      loginForm.style.display = tab === 'login' ? 'grid' : 'none';
+      signupForm.style.display = tab === 'signup' ? 'grid' : 'none';
+      authTitle.textContent = tab === 'login' ? 'Login to QuizVerse' : 'Create your Quest';
+      authSubtitle.textContent = tab === 'login' ? 'Your AI learning universe awaits.' : 'Build your futuristic learning account.';
+      authAlert.classList.remove('show');
+    }
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => setAuthTab(button.dataset.tab));
+    });
+
+    togglePasswordButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const target = document.getElementById(button.dataset.target);
+        if (target.type === 'password') {
+          target.type = 'text';
+          button.textContent = 'Hide';
+        } else {
+          target.type = 'password';
+          button.textContent = 'Show';
+        }
+      });
+    });
+
+    openAuth.addEventListener('click', () => openAuthModal(state.active ? 'login' : 'login'));
+    closeAuth.addEventListener('click', closeAuthModal);
+    switchToSignup.addEventListener('click', e => { e.preventDefault(); setAuthTab('signup'); });
+    switchToLogin.addEventListener('click', e => { e.preventDefault(); setAuthTab('login'); });
+    toggleThemeBtn.addEventListener('click', () => setTheme(state.theme === 'dark' ? 'light' : 'dark'));
+
+    heroStart.addEventListener('click', () => {
+      if (state.active) { startQuiz(categories[0]); } else openAuthModal('login');
+    });
+
+    heroCategories.addEventListener('click', () => {
+      if (state.active) { showDashboard(); } else openAuthModal('login');
+      document.querySelector('#categories').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    heroLeaderboard.addEventListener('click', () => {
+      if (state.active) { showDashboard(); } else openAuthModal('login');
+      document.querySelector('#leaderboard').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    loginForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const identity = loginIdentity.value.trim();
+      const password = loginPassword.value;
+      if (!identity || !password) return showAlert('Fill in username/email and password.', 'error');
+      const user = state.users.find(u => (u.username.toLowerCase() === identity.toLowerCase() || u.email.toLowerCase() === identity.toLowerCase()) && u.password === password);
+      if (!user) return showAlert('Invalid credentials. Please try again.', 'error');
+      state.active = { username: user.username, email: user.email };
+      state.currentUser = user;
+      saveState();
+      showAlert(`Welcome back, ${user.username}!`, 'success');
+      setTimeout(() => { closeAuthModal(); showDashboard(); }, 700);
+    });
+
+    signupForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const username = signupUsername.value.trim();
+      const email = signupEmail.value.trim();
+      const password = signupPassword.value;
+      const confirm = signupConfirm.value;
+      if (!username || !email || !password || !confirm) return showAlert('Please complete all fields.', 'error');
+      if (!validateEmail(email)) return showAlert('Use a valid email address.', 'error');
+      if (password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) return showAlert('Password needs 8+ chars, number, uppercase.', 'error');
+      if (password !== confirm) return showAlert('Passwords do not match.', 'error');
+      const duplicate = state.users.some(u => u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === email.toLowerCase());
+      if (duplicate) return showAlert('That username or email is already taken.', 'error');
+      const newUser = {
+        username,
+        email,
+        password,
+        xp: 0,
+        coins: 60,
+        streak: 0,
+        level: 1,
+        badges: [],
+        dailyClaimedDate: null,
+        highScore: 0,
+        totalQuizzes: 0,
+        correctAnswers: 0,
+        totalQuestions: 0,
+        categoryProgress: categories.reduce((acc, category) => ({ ...acc, [category.id]: 0 }), {}),
+        achievements: []
+      };
+      state.users.push(newUser);
+      state.active = { username, email };
+      state.currentUser = newUser;
+      saveState();
+      showAlert('Account created! Get ready to dominate.', 'success');
+      setTimeout(() => { closeAuthModal(); showDashboard(); }, 700);
+    });
+
+    function findActiveUser() {
+      if (!state.active) return null;
+      return state.users.find(u => u.username === state.active.username && u.email === state.active.email) || null;
+    }
+
+    function updateActiveUser(user) {
+      const index = state.users.findIndex(u => u.email === user.email);
+      if (index !== -1) { state.users[index] = user; state.currentUser = user; saveState(); }
+    }
+
+    function generateLeaderboard() {
+      state.recentLeaderboard = [...state.users].sort((a,b) => b.xp - a.xp).slice(0,5);
+      localStorage.setItem('quizverseLeaderboard', JSON.stringify(state.recentLeaderboard));
+    }
+
+    function populateLeaderboardPreview() {
+      leaderboardPreview.innerHTML = '';
+      const list = JSON.parse(localStorage.getItem('quizverseLeaderboard') || '[]');
+      if (!list.length) {
+        leaderboardPreview.innerHTML = '<div class="leaderboard-entry"><strong>Be the first champion!</strong><span>Complete quizzes to join the board.</span></div>';
+        return;
+      }
+      list.forEach((user, index) => {
+        const row = document.createElement('div');
+        row.className = 'leaderboard-entry';
+        row.innerHTML = `<strong>#${index+1} ${user.username}</strong><span>${user.xp} XP</span>`;
+        leaderboardPreview.appendChild(row);
+      });
+    }
+
+    function populateLandingCategories() {
+      landingCategories.innerHTML = '';
+      categories.forEach(category => {
+        const card = document.createElement('div');
+        card.className = 'category-card-large';
+        card.style.background = category.color;
+        card.innerHTML = `
+          <div class="icon">${category.icon}</div>
+          <strong>${category.name}</strong>
+          <span>${category.description}</span>
+        `;
+        card.addEventListener('click', () => {
+          if (!state.active) return openAuthModal('login');
+          startQuiz(category);
+        });
+        landingCategories.appendChild(card);
+      });
+    }
+
+    function showDashboard() {
+      landingScreen.style.display = 'none';
+      dashboardScreen.style.display = 'grid';
+      quizScreen.style.display = 'none';
+      resultScreen.style.display = 'none';
+      renderDashboard();
+    }
+
+    function showLanding() {
+      landingScreen.style.display = 'grid';
+      dashboardScreen.style.display = 'none';
+      quizScreen.style.display = 'none';
+      resultScreen.style.display = 'none';
+    }
+
+    function renderDashboard() {
+      const user = findActiveUser();
+      if (!user) return showLanding();
+      if (user.dailyClaimedDate !== todayString()) {
+        user.coins += 20;
+        user.dailyClaimedDate = todayString();
+        if (!user.achievements.includes('daily-hero')) user.achievements.push('daily-hero');
+        updateActiveUser(user);
+      }
+      generateLeaderboard();
+      populateLeaderboardPreview();
+      const rank = user.xp ? Math.max(1, Math.round((state.recentLeaderboard.findIndex(u => u.email === user.email)+1) / state.recentLeaderboard.length * 100)) : 100;
+      dashboardShell.innerHTML = `
+        <section class="dashboard-welcome">
+          <div class="welcome-row">
+            <div>
+              <div class="top-label">Welcome back</div>
+              <strong>${user.username}</strong>
+              <p>Your AI training hub is ready. Continue your streak, earn badges, and climb the leaderboard.</p>
+            </div>
+            <button class="primary-btn" id="logoutBtn">Logout</button>
+          </div>
+          <div class="badge-bar">
+            <span class="badge-pill">Level ${user.level}</span>
+            <span class="badge-pill">${user.streak} day streak</span>
+            <span class="badge-pill">${user.coins} coins</span>
+            <span class="badge-pill">${user.achievements.length} badges</span>
+          </div>
+        </section>
+        <div class="overview-grid">
+          <div class="card-panel"><div class="top-label">XP</div><strong>${user.xp}</strong><span>Total experience points</span></div>
+          <div class="card-panel"><div class="top-label">Quizzes</div><strong>${user.totalQuizzes}</strong><span>Completed challenges</span></div>
+          <div class="card-panel"><div class="top-label">Accuracy</div><strong>${user.totalQuestions ? Math.round(user.correctAnswers / user.totalQuestions * 100) : 0}%</strong><span>Overall correctness</span></div>
+        </div>
+        <div class="section-grid">
+          <div class="section">
+            <h2>Weekly progress</h2>
+            <p>Track your learning loop with daily wins, coins earned, and streak momentum.</p>
+            <div class="stats-grid">
+              <div class="stat-card"><span>Accuracy</span><strong>${user.totalQuestions ? Math.round(user.correctAnswers / user.totalQuestions * 100) : 0}%</strong></div>
+              <div class="stat-card"><span>Coins</span><strong>${user.coins}</strong></div>
+              <div class="stat-card"><span>Badges</span><strong>${user.achievements.length}</strong></div>
+              <div class="stat-card"><span>Rank</span><strong>Top ${rank}%</strong></div>
+            </div>
+          </div>
+          <div class="quote-widget">
+            <span class="top-label">Motivation</span>
+            <p class="quote">"Success is built from small daily answers. Keep quizzing, keep leveling."</p>
+            <p class="author">— QuizVerse AI</p>
+          </div>
+        </div>
+        <div class="section">
+          <h2>Recommended for you</h2>
+          <div class="category-grid">
+            ${categories.slice(0,4).map(cat => `
+              <div class="category-card-large" style="background: ${cat.color};" data-id="${cat.id}">
+                <div class="icon">${cat.icon}</div>
+                <strong>${cat.name}</strong>
+                <span>${cat.description}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <section class="section" id="dashboardLeaderboard">
+          <div class="panel-head"><h2>Global leaderboard</h2><p>Compete with top learners who keep their streaks alive.</p></div>
+          <div class="leaderboard-row">
+            <div class="leaderboard-card"><div class="top-label">Top 5</div><div class="leaderboard-entries">${state.recentLeaderboard.map((u,index) => `<div class="leaderboard-entry"><strong>#${index+1} ${u.username}</strong><span>${u.xp} XP</span></div>`).join('')}</div></div>
+            <div class="daily-card"><div class="top-label">Daily reward</div><strong>${user.dailyClaimedDate === todayString() ? 'Claimed' : 'Ready'}</strong><p>Visit daily challenges to secure bonus XP and streak protection.</p><div class="progress-bar"><div class="progress-bar-fill" style="width: ${user.dailyClaimedDate === todayString() ? '100%' : '24%'};"></div></div></div>
+          </div>
+        </section>
+      `;
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.querySelectorAll('.category-card-large[data-id]').forEach(card => {
+        card.addEventListener('click', () => {
+          const cat = categories.find(c => c.id === card.dataset.id);
+          if (cat) startQuiz(cat);
+        });
+      });
+      liveXp.textContent = `${user.xp} XP`;
+      liveStreak.textContent = `${user.streak} days`;
+      liveRank.textContent = `Top ${rank}%`;
+      liveBadges.textContent = user.achievements.length;
+      rewardXp.textContent = `${user.xp}`;
+      rewardCoins.textContent = `${user.coins}`;
+      dailyProgress.style.width = user.dailyClaimedDate === todayString() ? '100%' : '34%';
+      dailyStatus.textContent = user.dailyClaimedDate === todayString() ? 'Completed' : 'Ready';
+    }
+
+    function logout() {
+      state.active = null;
+      state.currentUser = null;
+      saveState();
+      showLanding();
+    }
+
+    function todayString() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function startQuiz(category) {
+      const user = findActiveUser();
+      if (!user) return openAuthModal('login');
+      const questions = shuffle(category.questions).slice(0, 6);
+      state.currentQuiz = { category, questions };
+      state.currentQuestionIndex = 0;
+      state.currentScore = 0;
+      state.correctCount = 0;
+      state.wrongCount = 0;
+      state.secondsLeft = 20;
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const quiz = state.currentQuiz;
+      if (!quiz) return;
+      landingScreen.style.display = 'none';
+      dashboardScreen.style.display = 'none';
+      quizScreen.style.display = 'grid';
+      resultScreen.style.display = 'none';
+      const question = quiz.questions[state.currentQuestionIndex];
+      quizScreen.innerHTML = `
+        <section class="section quiz-card">
+          <div class="panel-head"><div><div class="top-label">${quiz.category.name}</div><h2>Question ${state.currentQuestionIndex + 1} of ${quiz.questions.length}</h2></div><button class="secondary-btn" id="backDash">Back</button></div>
+          <p>${question.q}</p>
+          <div class="stats-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px;">
+            <div class="stats-tile"><span>Timer</span><strong id="timerDisplay">${state.secondsLeft}s</strong></div>
+            <div class="stats-tile"><span>Score</span><strong id="scoreDisplay">${state.currentScore}</strong></div>
+            <div class="stats-tile"><span>Streak</span><strong>${findActiveUser().streak}</strong></div>
+            <div class="stats-tile"><span>Level</span><strong>${findActiveUser().level}</strong></div>
+          </div>
+          <div class="category-grid" id="answersGrid" style="margin-top: 24px;"></div>
+          <div class="quiz-actions" style="justify-content: space-between; margin-top: 24px;">
+            <button class="secondary-btn" id="skipQuestion">Skip</button>
+            <button class="primary-btn" id="finishQuiz">Finish Quiz</button>
+          </div>
+        </section>
+      `;
+      document.getElementById('backDash').addEventListener('click', showDashboard);
+      document.getElementById('finishQuiz').addEventListener('click', completeQuiz);
+      document.getElementById('skipQuestion').addEventListener('click', nextQuestion);
+      const answersGrid = document.getElementById('answersGrid');
+      answersGrid.innerHTML = '';
+      question.a.forEach((choice, idx) => {
+        const button = document.createElement('button');
+        button.className = 'hero-btn secondary';
+        button.style.width = '100%';
+        button.textContent = choice;
+        button.addEventListener('click', () => selectAnswer(idx, button));
+        answersGrid.appendChild(button);
+      });
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(state.quizTimer);
+      const timerDisplay = document.getElementById('timerDisplay');
+      state.secondsLeft = 20;
+      timerDisplay.textContent = `${state.secondsLeft}s`;
+      state.quizTimer = setInterval(() => {
+        state.secondsLeft -= 1;
+        if (timerDisplay) timerDisplay.textContent = `${state.secondsLeft}s`;
+        if (state.secondsLeft <= 0) {
+          clearInterval(state.quizTimer);
+          autoNext();
+        }
+      }, 1000);
+    }
+
+    function selectAnswer(index, button) {
+      const quiz = state.currentQuiz;
+      if (!quiz) return;
+      const question = quiz.questions[state.currentQuestionIndex];
+      clearInterval(state.quizTimer);
+      const answers = Array.from(document.querySelectorAll('#answersGrid button'));
+      answers.forEach(btn => btn.disabled = true);
+      if (index === question.correct) {
+        button.style.border = '1px solid #34d399';
+        button.style.background = 'rgba(52,211,153,0.18)';
+        state.currentScore += 15;
+        state.correctCount += 1;
+        findActiveUser().coins += 5;
+      } else {
+        button.style.border = '1px solid #fb7185';
+        button.style.background = 'rgba(251,113,133,0.18)';
+        answers[question.correct].style.border = '1px solid #34d399';
+        answers[question.correct].style.background = 'rgba(52,211,153,0.18)';
+        state.wrongCount += 1;
+      }
+      const user = findActiveUser();
+      user.totalQuestions += 1;
+      user.correctAnswers += index === question.correct ? 1 : 0;
+      updateActiveUser(user);
+      setTimeout(nextQuestion, 900);
+    }
+
+    function autoNext() {
+      state.wrongCount += 1;
+      const user = findActiveUser();
+      user.totalQuestions += 1;
+      updateActiveUser(user);
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      const quiz = state.currentQuiz;
+      if (!quiz) return;
+      state.currentQuestionIndex += 1;
+      if (state.currentQuestionIndex >= quiz.questions.length) {
+        completeQuiz();
+      } else {
+        renderQuiz();
+      }
+    }
+
+    function completeQuiz() {
+      clearInterval(state.quizTimer);
+      const user = findActiveUser();
+      if (!user) return;
+      user.xp += state.currentScore + state.correctCount * 5;
+      user.coins += state.correctCount * 2;
+      user.totalQuizzes += 1;
+      user.level = Math.max(1, Math.floor(user.xp / 120) + 1);
+      if (state.correctCount >= Math.ceil(state.currentQuiz.questions.length * 0.7)) {
+        user.streak += 1;
+      } else {
+        user.streak = 0;
+      }
+      if (state.currentScore > user.highScore) user.highScore = state.currentScore;
+      if (user.streak >= 3 && !user.achievements.includes('streak-runner')) user.achievements.push('streak-runner');
+      if (state.currentScore >= 80 && !user.achievements.includes('sharpshooter')) user.achievements.push('sharpshooter');
+      if (!user.achievements.includes('first-quiz')) user.achievements.push('first-quiz');
+      updateActiveUser(user);
+      generateLeaderboard();
+      renderResult();
+    }
+
+    function renderResult() {
+      const user = findActiveUser();
+      if (!user) return;
+      landingScreen.style.display = 'none';
+      dashboardScreen.style.display = 'none';
+      quizScreen.style.display = 'none';
+      resultScreen.style.display = 'grid';
+      resultScreen.innerHTML = `
+        <section class="result-shell">
+          <div class="panel-head"><div><div class="top-label">Quiz Complete</div><h2>Victory unlocked</h2></div><button class="secondary-btn" id="resultHome">Dashboard</button></div>
+          <div class="result-grid">
+            <div class="result-card"><strong>${state.currentScore}</strong>Score</div>
+            <div class="result-card"><strong>${state.correctCount}</strong>Correct</div>
+            <div class="result-card"><strong>${state.wrongCount}</strong>Wrong</div>
+            <div class="result-card"><strong>${user.level}</strong>Level</div>
+            <div class="result-card"><strong>${user.streak}</strong>Streak</div>
+            <div class="result-card"><strong>${user.coins}</strong>Coins</div>
+          </div>
+          <div class="hero-actions" style="justify-content: flex-end;">
+            <button class="primary-btn" id="reviewDashboard">Back to Dashboard</button>
+            <button class="secondary-btn" id="retryQuiz">Retry Quiz</button>
+          </div>
+        </section>
+      `;
+      document.getElementById('resultHome').addEventListener('click', showDashboard);
+      document.getElementById('reviewDashboard').addEventListener('click', showDashboard);
+      document.getElementById('retryQuiz').addEventListener('click', () => startQuiz(state.currentQuiz.category));
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      confettiWrapper.innerHTML = '';
+      const count = 40;
+      for (let i = 0; i < count; i += 1) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.top = `-20px`;
+        confetti.style.background = `hsl(${Math.random() * 360}, 90%, 70%)`;
+        confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+        confettiWrapper.appendChild(confetti);
+      }
+      setTimeout(() => { confettiWrapper.innerHTML = ''; }, 1800);
+    }
+
+    function shuffle(array) {
+      return array.slice().sort(() => Math.random() - 0.5);
+    }
+
+    function animateCounters() {
+      const user = findActiveUser() || info;
+      animateValue(liveXp, 0, user.xp, 1400, x => `${x} XP`);
+      animateValue(liveStreak, 0, user.streak, 1400, x => `${x} days`);
+      animateValue(liveBadges, 0, user.achievements.length, 1400, x => x);
+      animateValue(liveRank, 100, user.xp ? Math.max(1, Math.round((state.recentLeaderboard.findIndex(u => u.email === user.email)+1) / state.recentLeaderboard.length * 100)) : 100, 1400, x => `Top ${x}%`);
+    }
+
+    function animateValue(element, start, end, duration, formatter) {
+      let startTimestamp = null;
+      const step = timestamp => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const value = Math.floor(progress * (end - start) + start);
+        element.textContent = formatter(value);
+        if (progress < 1) window.requestAnimationFrame(step);
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    function initTypewriter() {
+      let idx = 0;
+      let char = 0;
+      let wordIndex = 0;
+      const type = () => {
+        const word = WORDS[wordIndex];
+        if (char < word.length) {
+          typewriterText.textContent += word.charAt(char);
+          char += 1;
+          setTimeout(type, 90);
+        } else {
+          setTimeout(() => erase(word), 1000);
+        }
+      };
+      const erase = word => {
+        if (char > 0) {
+          typewriterText.textContent = word.substring(0, char - 1);
+          char -= 1;
+          setTimeout(() => erase(word), 40);
+        } else {
+          wordIndex = (wordIndex + 1) % WORDS.length;
+          setTimeout(type, 300);
+        }
+      };
+      type();
+    }
+
+    function init() {
+      setTheme(state.theme);
+      populateLandingCategories();
+      generateLeaderboard();
+      populateLeaderboardPreview();
+      animateCounters();
+      initTypewriter();
+      if (state.active) {
+        const user = findActiveUser();
+        if (user) {
+          state.currentUser = user;
+          showDashboard();
+        } else {
+          state.active = null;
+          saveState();
+        }
+      }
+      setTimeout(() => document.querySelector('.page-loader').style.display = 'none', 900);
+    }
+
+    init();
+  </script>
+</body>
+</html>
